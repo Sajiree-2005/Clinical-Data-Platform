@@ -2,7 +2,7 @@
 
 A lightweight clinical data platform that transforms raw healthcare datasets into structured, de-identified, and queryable patient cohorts. It combines data validation, clinical normalization, privacy safeguards, and cohort-level analysis to make clinical datasets easier to explore and evaluate.
 
-\*\*[Live Demo](YOUR_RENDER_URL)
+[Live Demo](YOUR_RENDER_URL)
 
 ![Screenshot of Cohort Desk Website](image.png)
 
