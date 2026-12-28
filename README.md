@@ -4,6 +4,8 @@ A lightweight clinical data platform that transforms raw healthcare datasets int
 
 \*\*[Live Demo](YOUR_RENDER_URL)
 
+![Screenshot of Cohort Desk Website](image.png)
+
 ---
 
 ## Overview
@@ -448,8 +450,6 @@ Potential areas for further development include:
 ---
 
 ## License
-
-[Add your chosen project license here.]
 
 Dataset attribution: Coherent Data Set by MITRE, licensed under CC BY 4.0. The dataset is not bundled with this repository.
 
