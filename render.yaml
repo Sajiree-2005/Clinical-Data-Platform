@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: clinical-data-platform
+    runtime: python
+    plan: free
+    buildCommand: "true"
+    startCommand: python run.py --demo --host 0.0.0.0

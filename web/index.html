@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cohort desk</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f6f7f4;--ink:#132a2f;--mute:#5b6e70;--rule:#cdd6d3;--blue:#2742c7;--red:#9d2f45}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 'Instrument Sans',system-ui,sans-serif}
+main,header{max-width:1040px;margin:auto;padding:0 24px}
+header{display:flex;justify-content:space-between;align-items:baseline;padding-top:22px;padding-bottom:14px;border-bottom:2px solid var(--ink)}
+header b{font:500 1.35rem Newsreader,serif}header span{color:var(--mute);font-size:.9rem}
+h2{font:500 1.6rem Newsreader,serif;margin:56px 0 8px}
+.ask{font:400 clamp(1.5rem,3.6vw,2.4rem)/1.9 Newsreader,serif;margin:36px 0 20px}
+select,input{font:inherit;font-size:.72em;color:var(--blue);background:transparent;border:0;border-bottom:2px solid var(--blue);border-radius:0;padding:0 4px;max-width:100%}
+select{max-width:min(16em,100%)}input{width:4.5em}
+button{font:600 1rem 'Instrument Sans',sans-serif;border:2px solid var(--ink);background:var(--ink);color:#fff;padding:10px 20px;cursor:pointer;margin:0 8px 8px 0}
+button.alt{background:transparent;color:var(--ink)}:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+#out{min-height:150px;margin-top:20px;border-top:1px solid var(--rule);padding-top:18px}
+#num{font:500 6rem/1 Newsreader,serif}
+.redact{width:min(260px,100%);height:74px;background:repeating-linear-gradient(135deg,var(--red) 0 9px,transparent 9px 14px);border:2px solid var(--red)}
+.table{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th:first-child,td:first-child,td:last-child,th:last-child{text-align:left}
+p{max-width:68ch;color:var(--mute)}footer{height:60px}
+</style></head><body>
+<header><b>Cohort desk</b><span id="mode">Counts only, never records</span></header>
+<main>
+<div class="ask">Count patients diagnosed with <select id="dx" aria-label="Diagnosis"></select><br>
+who started <select id="rx" aria-label="Drug"></select> aged <input id="age" type="number" value="18" min="0" aria-label="Minimum age"> or over<br>
+and later had <select id="lab" aria-label="Lab test"></select>
+<select id="op" aria-label="Comparison"><option value=">">above</option><option value=">=">at least</option><option value="<">below</option></select>
+<input id="val" type="number" step="0.1" value="5.7" aria-label="Lab value"></div>
+<button id="go">Count patients</button><button class="alt" id="reset">Restore study question</button><button class="alt" id="probe">Try to single someone out</button>
+<div id="out" aria-live="polite"><p>Choose any diagnosis, drug and lab, then count. Leave a field on “any” to skip it.</p></div>
+<h2>Where every row went</h2><p>Rows read always equal rows loaded plus rows removed. The build stops if they don’t.</p>
+<div class="table"><table id="ledger"></table></div><p id="rules"></p>
+</main><footer></footer>
+<script>
+const $=id=>document.getElementById(id);
+const words=s=>s.replaceAll('_',' ');
+function fill(id,list,any){$(id).replaceChildren(new Option(any,''),...list.map(([v,t])=>new Option(t,v)))}
+function study(){$('dx').value='44054006';$('rx').value='metformin';$('lab').value='4548-4';$('op').value='>';$('val').value=5.7;$('age').value=18}
+function filters(){const f=[],rx=$('rx').value;
+ if($('dx').value)f.push({kind:'diagnosis',code:$('dx').value});
+ if(rx)f.push({kind:'drug',name:rx,min_age:+$('age').value||0});
+ if($('lab').value)f.push({kind:'lab',code:$('lab').value,op:$('op').value,value:+$('val').value,...(rx&&{after_drug:rx})});
+ return f}
+async function ask(f){const out=$('out');
+ if(!f.length){out.textContent='Pick at least one diagnosis, drug or lab.';return}
+ try{const r=await (await fetch('/api/count',{method:'POST',body:JSON.stringify({filters:f})})).json();
+  const top=document.createElement('div'),note=document.createElement('p');
+  if(r.released){top.id='num';top.textContent=r.count.toLocaleString('en-IN');note.textContent='patients match.'}
+  else{top.className=r.error?'':'redact';note.textContent=r.message||r.error}
+  out.replaceChildren(top,note)}catch{out.textContent='The server did not respond. Check that it is running, then count again.'}}
+$('go').onclick=()=>ask(filters());
+$('reset').onclick=()=>{study();ask(filters())};
+$('probe').onclick=()=>ask([{kind:'lab',code:'4548-4',op:'=',value:9.6}]);
+fetch('/api/meta').then(r=>r.json()).then(({options:o,report:r,demo})=>{
+ fill('dx',o.diagnoses,'any condition');fill('rx',o.drugs,'any drug');fill('lab',o.labs,'any lab result');study();
+ if(demo)$('mode').textContent='Demo with invented patients';
+ const rows=[['File','Read','Loaded','Removed','Why removed'],...Object.entries(r.files).map(([n,f])=>[n,f.read,f.loaded,f.read-f.loaded,
+  Object.entries(f.removed).map(([k,v])=>`${words(k)}: ${v}`).join(', ')||'nothing removed'])];
+ $('ledger').replaceChildren(...rows.map((row,i)=>{const tr=document.createElement('tr');tr.append(...row.map(c=>{const td=document.createElement(i?'td':'th');td.textContent=c.toLocaleString('en-IN');return td}));return tr}));
+ $('rules').textContent='Repairs applied: '+(Object.entries(r.rules).map(([k,v])=>`${words(k)} (${v.toLocaleString('en-IN')})`).join('; ')||'none')});
+</script></body></html>

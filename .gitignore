@@ -1,0 +1,7 @@
+out/
+.pseudokey
+__pycache__/
+*.csv
+*.zip
+*.db
+.env
