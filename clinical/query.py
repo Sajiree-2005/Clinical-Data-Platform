@@ -64,8 +64,3 @@ class QueryEngine:
                 "drugs": pick("SELECT drug, drug FROM drug_first GROUP BY drug"),
                 "labs": pick("SELECT code, MIN(name)||' ('||MIN(unit)||')' FROM observations "
                              "WHERE num IS NOT NULL GROUP BY code")}
-    def close(self):
-        """Close the SQLite database connection."""
-        if self.db:
-            self.db.close()
-            self.db = None

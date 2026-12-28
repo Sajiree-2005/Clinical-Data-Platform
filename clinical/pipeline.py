@@ -44,6 +44,7 @@ class Build:
         self.key = key or load_key()
         self.rejects, self.rules, self.read = [], Counter(), Counter()
         self.patients, self.identifiers = {}, set()
+        self.progress = lambda stage: None
 
     def token(self, prefix, value):
         if not value: return None
@@ -184,10 +185,12 @@ class Build:
         db = sqlite3.connect(temp)
         try:
             db.executescript(SCHEMA)
-            self.load_patients(db); self.load_events(db); self.enforce_one_unit(db)
+            self.progress("Replacing identities"); self.load_patients(db)
+            self.progress("Cleaning diagnoses, prescriptions and lab results"); self.load_events(db)
+            self.progress("Checking units"); self.enforce_one_unit(db)
             db.executescript("CREATE INDEX o ON observations(code,num); CREATE INDEX c ON conditions(code);"
                              "CREATE INDEX d ON drug_first(drug);")
-            self.leak_scan(db)
+            self.progress("Scanning for leaked identifiers"); self.leak_scan(db)
             db.commit()
             loaded = {n: db.execute(f"SELECT COUNT(*) FROM {n}").fetchone()[0] for n in FILES}
         except BaseException:

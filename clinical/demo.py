@@ -1,8 +1,8 @@
-"""Invented patients for the hosted demo and tests. Contains no dataset rows."""
+"""Generated sample cohort for quick trials and tests. Contains no dataset rows."""
 import csv, random
 from pathlib import Path
 
-def write_demo(folder, n=600, seed=7):
+def write_demo(folder, n=5000, seed=7):
     folder, rng = Path(folder), random.Random(seed)
     folder.mkdir(parents=True, exist_ok=True)
     tables = {"patients": ["Id","BIRTHDATE","DEATHDATE","SSN","FIRST","LAST","ADDRESS","GENDER"],
@@ -19,6 +19,13 @@ def write_demo(folder, n=600, seed=7):
         if rng.random() < .35:
             rows["medications"].append(["2017-05-10T08:00:00Z", "", pid, "860975",
                                         "24 HR Metformin hydrochloride 500 MG Extended Release Oral Tablet"])
+        for code, name, share, drug in (("59621000","Hypertension",.45,"lisinopril 10 MG Oral Tablet"),
+                                        ("15777000","Prediabetes",.3,"Simvastatin 20 MG Oral Tablet")):
+            if rng.random() < share:
+                rows["conditions"].append(["2015-01-12", "", pid, code, name])
+                if rng.random() < .7:
+                    rows["medications"].append([f"{rng.randint(2015,2018)}-02-01T08:00:00Z", "", pid, "0", drug])
+        rows["observations"].append(["2019-03-01T09:00:00Z", pid, "2339-0", "Glucose", rng.randint(65,210), "mg/dL", "numeric"])
         for year in (2016, 2018, 2019):
             rows["observations"].append([f"{year}-06-20T09:00:00Z", pid, "4548-4", "Hemoglobin A1c",
                                          round(rng.uniform(4.5, 8.5), 1), "%", "numeric"])

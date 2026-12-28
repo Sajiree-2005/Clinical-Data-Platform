@@ -1,63 +1,88 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cohort desk</title>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#f6f7f4;--ink:#132a2f;--mute:#5b6e70;--rule:#cdd6d3;--blue:#2742c7;--red:#9d2f45}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 'Instrument Sans',system-ui,sans-serif}
-main,header{max-width:1040px;margin:auto;padding:0 24px}
-header{display:flex;justify-content:space-between;align-items:baseline;padding-top:22px;padding-bottom:14px;border-bottom:2px solid var(--ink)}
-header b{font:500 1.35rem Newsreader,serif}header span{color:var(--mute);font-size:.9rem}
-h2{font:500 1.6rem Newsreader,serif;margin:56px 0 8px}
-.ask{font:400 clamp(1.5rem,3.6vw,2.4rem)/1.9 Newsreader,serif;margin:36px 0 20px}
-select,input{font:inherit;font-size:.72em;color:var(--blue);background:transparent;border:0;border-bottom:2px solid var(--blue);border-radius:0;padding:0 4px;max-width:100%}
-select{max-width:min(16em,100%)}input{width:4.5em}
-button{font:600 1rem 'Instrument Sans',sans-serif;border:2px solid var(--ink);background:var(--ink);color:#fff;padding:10px 20px;cursor:pointer;margin:0 8px 8px 0}
-button.alt{background:transparent;color:var(--ink)}:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-#out{min-height:150px;margin-top:20px;border-top:1px solid var(--rule);padding-top:18px}
-#num{font:500 6rem/1 Newsreader,serif}
-.redact{width:min(260px,100%);height:74px;background:repeating-linear-gradient(135deg,var(--red) 0 9px,transparent 9px 14px);border:2px solid var(--red)}
-.table{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-th,td{text-align:right;padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}
-th:first-child,td:first-child,td:last-child,th:last-child{text-align:left}
-p{max-width:68ch;color:var(--mute)}footer{height:60px}
+:root{--teal:#0c4a46;--mint:#e3f4ee;--bg:#f4faf8;--ink:#10302e;--mute:#4f6b68;--coral:#d9482b;--amber:#f4b63f;--sea:#1f9e86;--line:#c9e2da}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif}
+h1,h2,.big{font-family:'Bricolage Grotesque',Figtree,sans-serif;line-height:1.1}
+.wrap{max-width:1060px;margin:auto;padding:0 22px}
+header{background:var(--teal);color:#fff;padding:26px 0 0}header h1{margin:0;font-size:2rem}header p{margin:6px 0 20px;color:#bfe3d9;max-width:60ch}
+nav{display:flex;gap:4px;flex-wrap:wrap}nav button{background:transparent;color:#d8f0e9;border:0;border-radius:10px 10px 0 0;padding:12px 18px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+button{font:600 .97rem Figtree,sans-serif;cursor:pointer;border-radius:8px}button:disabled{opacity:.45;cursor:default}
+.go{background:var(--coral);color:#fff;border:0;padding:12px 22px}.soft{background:var(--mint);color:var(--teal);border:1px solid var(--line);padding:11px 18px}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+section{padding:30px 0 60px}h2{font-size:1.55rem;margin:0 0 6px}p{color:var(--mute);max-width:70ch}
+#drop{display:block;border:2px dashed var(--sea);background:var(--mint);border-radius:16px;padding:42px 20px;text-align:center;cursor:pointer;margin:18px 0}
+#drop.over{background:#cdeee2}#drop b{display:block;font-size:1.2rem}#file{position:absolute;opacity:0;width:1px}
+.status{font-weight:600;color:var(--teal);min-height:1.6em}
+.build{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}
+label{font-weight:600;font-size:.92rem;display:block}
+select,input[type=number]{display:block;width:100%;margin-top:6px;padding:10px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.pair{display:flex;gap:8px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+#out{border-radius:16px;padding:24px;background:var(--teal);color:#fff;min-height:140px}#out p{color:#d8f0e9;margin:6px 0 0}
+#out.no{background:var(--coral)}#out.no p{color:#fff}.big{font-size:4.6rem;font-weight:700;color:var(--amber)}
+.file{margin:18px 0}.file div:first-child{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:600}
+.bar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--line);margin:6px 0}.bar i{background:var(--sea)}.bar u{background:var(--coral);min-width:5px}
+ul{list-style:none;padding:0}li{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--line)}
+li strong{color:var(--sea);text-align:right}li strong.bad{color:var(--coral)}
 </style></head><body>
-<header><b>Cohort desk</b><span id="mode">Counts only, never records</span></header>
-<main>
-<div class="ask">Count patients diagnosed with <select id="dx" aria-label="Diagnosis"></select><br>
-who started <select id="rx" aria-label="Drug"></select> aged <input id="age" type="number" value="18" min="0" aria-label="Minimum age"> or over<br>
-and later had <select id="lab" aria-label="Lab test"></select>
-<select id="op" aria-label="Comparison"><option value=">">above</option><option value=">=">at least</option><option value="<">below</option></select>
-<input id="val" type="number" step="0.1" value="5.7" aria-label="Lab value"></div>
-<button id="go">Count patients</button><button class="alt" id="reset">Restore study question</button><button class="alt" id="probe">Try to single someone out</button>
-<div id="out" aria-live="polite"><p>Choose any diagnosis, drug and lab, then count. Leave a field on “any” to skip it.</p></div>
-<h2>Where every row went</h2><p>Rows read always equal rows loaded plus rows removed. The build stops if they don’t.</p>
-<div class="table"><table id="ledger"></table></div><p id="rules"></p>
-</main><footer></footer>
+<header><div class="wrap"><h1>Cohort desk</h1><p>Turn four raw clinical files into a private dataset, then count patients without ever seeing one.</p>
+<nav role="tablist"><button data-t="data" aria-selected="true">Load data</button><button data-t="ask">Ask a question</button><button data-t="quality">Data quality</button><button data-t="test">Break it</button></nav></div></header>
+<main class="wrap">
+<section id="data"><h2>Check it on your own files</h2><p>Zip patients.csv, conditions.csv, medications.csv and observations.csv. Use synthetic data only. Raw files are deleted as soon as the build ends, and results expire after 30 minutes.</p>
+<label id="drop" for="file"><b>Drop your zip here</b>or click to choose it (up to 100 MB)</label><input type="file" id="file" accept=".zip">
+<div class="status" id="status" aria-live="polite"></div>
+<button class="soft" id="sample">Explore a sample cohort instead</button></section>
+<section id="ask" hidden><h2>Ask a question</h2><p id="source"></p>
+<div class="build"><label>Diagnosis<select id="dx"></select></label>
+<label>Drug<select id="rx"></select></label><label>Age when the drug started, at least<input type="number" id="age" min="0"></label>
+<label>Lab test (after the drug started, if one is chosen)<select id="lab"></select></label>
+<label>Result<span class="pair"><select id="op" aria-label="Comparison"><option value=">">above</option><option value=">=">at least</option><option value="<">below</option><option value="=">exactly</option></select><input type="number" id="val" step="0.1" aria-label="Value"></span></label></div>
+<div class="actions"><button class="go" id="count">Count patients</button><button class="soft" id="study">Load the study question</button></div>
+<div id="out" aria-live="polite"><p>Your count appears here. Groups under 10 are never shown.</p></div></section>
+<section id="quality" hidden><h2>Where every row went</h2><p>Green rows were loaded and coral rows were removed. The two always add up to the rows read.</p><div id="ledger"></div><h2>Repairs made</h2><ul id="rules"></ul></section>
+<section id="test" hidden><h2>Try to break it</h2><p>Sends bad records and hostile queries through the real pipeline, on a generated cohort.</p><button class="go" id="run">Run the tests</button><ul id="results"></ul></section>
+</main>
 <script>
-const $=id=>document.getElementById(id);
-const words=s=>s.replaceAll('_',' ');
-function fill(id,list,any){$(id).replaceChildren(new Option(any,''),...list.map(([v,t])=>new Option(t,v)))}
-function study(){$('dx').value='44054006';$('rx').value='metformin';$('lab').value='4548-4';$('op').value='>';$('val').value=5.7;$('age').value=18}
-function filters(){const f=[],rx=$('rx').value;
+const $=id=>document.getElementById(id),nice=s=>s.replaceAll('_',' '),num=n=>n.toLocaleString('en-IN');
+const el=(tag,text='',cls='')=>{const e=document.createElement(tag);e.textContent=text;e.className=cls;return e};
+let sid='sample';
+const api=async(path,opt)=>{const r=await fetch(`${path}?s=${encodeURIComponent(sid)}`,opt),j=await r.json();if(!r.ok)throw Error(j.error);return j};
+function show(t){document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==t);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+const fill=(id,list,any)=>$(id).replaceChildren(new Option(any,''),...list.map(([v,t])=>new Option(t,v)));
+function study(){$('dx').value='44054006';$('rx').value='metformin';$('age').value=18;$('lab').value='4548-4';$('op').value='>';$('val').value=5.7}
+async function load(label){const m=await api('/api/meta'),o=m.options,r=m.report;
+ fill('dx',o.diagnoses,'Any diagnosis');fill('rx',o.drugs,'Any drug');fill('lab',o.labs,'Any lab result');study();
+ $('source').textContent=label+(m.check===true?' An independent count from the raw files matched the study answer.':m.check===false?' Warning: the independent count did not match the study answer.':'');
+ if(!m.uploads){$('file').disabled=true;$('status').textContent='Uploads are off on this host. Run locally or on Render to use your own files.'}
+ $('ledger').replaceChildren(...Object.entries(r.files).map(([name,f])=>{const box=el('div','','file'),head=el('div'),bar=el('div','','bar'),gone=f.read-f.loaded,a=el('i'),b=el('u');
+  head.append(el('span',name),el('span',`${num(f.read)} read, ${num(f.loaded)} loaded, ${num(gone)} removed`));a.style.flex=f.loaded;b.style.flex=gone;bar.append(a);if(gone)bar.append(b);
+  box.append(head,bar,el('small',Object.entries(f.removed).map(([k,v])=>`${nice(k)}: ${num(v)}`).join(', ')));return box}));
+ $('rules').replaceChildren(...Object.entries(r.rules).map(([k,v])=>{const li=el('li');li.append(el('span',nice(k)),el('strong',num(v)));return li}));
+ $('out').className='';$('out').replaceChildren(el('p','Your count appears here. Groups under 10 are never shown.'))}
+$('count').onclick=async()=>{const f=[],rx=$('rx').value,out=$('out');
  if($('dx').value)f.push({kind:'diagnosis',code:$('dx').value});
  if(rx)f.push({kind:'drug',name:rx,min_age:+$('age').value||0});
  if($('lab').value)f.push({kind:'lab',code:$('lab').value,op:$('op').value,value:+$('val').value,...(rx&&{after_drug:rx})});
- return f}
-async function ask(f){const out=$('out');
- if(!f.length){out.textContent='Pick at least one diagnosis, drug or lab.';return}
- try{const r=await (await fetch('/api/count',{method:'POST',body:JSON.stringify({filters:f})})).json();
-  const top=document.createElement('div'),note=document.createElement('p');
-  if(r.released){top.id='num';top.textContent=r.count.toLocaleString('en-IN');note.textContent='patients match.'}
-  else{top.className=r.error?'':'redact';note.textContent=r.message||r.error}
-  out.replaceChildren(top,note)}catch{out.textContent='The server did not respond. Check that it is running, then count again.'}}
-$('go').onclick=()=>ask(filters());
-$('reset').onclick=()=>{study();ask(filters())};
-$('probe').onclick=()=>ask([{kind:'lab',code:'4548-4',op:'=',value:9.6}]);
-fetch('/api/meta').then(r=>r.json()).then(({options:o,report:r,demo})=>{
- fill('dx',o.diagnoses,'any condition');fill('rx',o.drugs,'any drug');fill('lab',o.labs,'any lab result');study();
- if(demo)$('mode').textContent='Demo with invented patients';
- const rows=[['File','Read','Loaded','Removed','Why removed'],...Object.entries(r.files).map(([n,f])=>[n,f.read,f.loaded,f.read-f.loaded,
-  Object.entries(f.removed).map(([k,v])=>`${words(k)}: ${v}`).join(', ')||'nothing removed'])];
- $('ledger').replaceChildren(...rows.map((row,i)=>{const tr=document.createElement('tr');tr.append(...row.map(c=>{const td=document.createElement(i?'td':'th');td.textContent=c.toLocaleString('en-IN');return td}));return tr}));
- $('rules').textContent='Repairs applied: '+(Object.entries(r.rules).map(([k,v])=>`${words(k)} (${v.toLocaleString('en-IN')})`).join('; ')||'none')});
+ try{if(!f.length)throw Error('Choose at least one diagnosis, drug or lab test.');
+  const r=await api('/api/count',{method:'POST',body:JSON.stringify({filters:f})});out.className=r.released?'':'no';
+  out.replaceChildren(...(r.released?[el('div',num(r.count),'big'),el('p','patients match.')]:[el('p',r.message)]))}
+ catch(e){out.className='no';out.replaceChildren(el('p',e.message))}};
+$('study').onclick=study;
+async function upload(file){if(!file||$('file').disabled)return;const say=t=>$('status').textContent=t;
+ try{$('file').disabled=true;sid='sample';say('Uploading. Keep this tab open.');
+  const {id}=await api('/api/upload',{method:'POST',body:file});sid=id;
+  for(;;){const s=await api('/api/status');if(s.state==='failed')throw Error(s.stage);if(s.state==='ready')break;say(s.stage+'…');await new Promise(r=>setTimeout(r,1500))}
+  await load('Using your uploaded files.');say('Done.');show('ask')}
+ catch(e){sid='sample';say(e.message)}finally{$('file').disabled=false;$('file').value=''}}
+$('file').onchange=e=>upload(e.target.files[0]);
+const drop=$('drop');drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');upload(e.dataTransfer.files[0])};
+$('sample').onclick=async()=>{sid='sample';await load('Using the sample cohort of generated patients.');show('ask')};
+$('run').onclick=async()=>{$('run').disabled=true;$('results').replaceChildren(el('li','Running…'));
+ try{const {results}=await api('/api/selftest',{method:'POST'});$('results').replaceChildren(...results.map(t=>{const li=el('li');li.append(el('span',t.input),el('strong',t.passed?t.response:'Failed',t.passed?'':'bad'));return li}))}
+ catch(e){$('results').replaceChildren(el('li',e.message))}$('run').disabled=false};
+load('Using the sample cohort of generated patients.').catch(()=>$('status').textContent='The server did not respond. Start it, then reload.');
 </script></body></html>

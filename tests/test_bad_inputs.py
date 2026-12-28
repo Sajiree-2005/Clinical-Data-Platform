@@ -12,7 +12,7 @@ class BadInputs(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory(); root = Path(cls.tmp.name)
-        cls.data = root / "data"; write_demo(cls.data)
+        cls.data = root / "data"; write_demo(cls.data, n=600)
         p = "demo-patient-0001"
         def lab(day, who, value, unit): add(cls.data, "observations", [day, who, "4548-4", "A1c", value, unit, "numeric"])
         lab("2019-01-01", p, 53, "mmol/mol")           # wrong unit, convertible
@@ -29,7 +29,7 @@ class BadInputs(unittest.TestCase):
 
     def engine(self, name="a"):
         engine = QueryEngine(self.root / name / "clinical.db")
-        self.addCleanup(engine.close)
+        self.addCleanup(engine.db.close)
         return engine
 
     def test_bad_rows_are_logged(self):
